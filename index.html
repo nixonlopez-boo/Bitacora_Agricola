@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bitácora Agrícola · Recomendador de Cultivos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <style>
+    :root {
+      --bg-top: #f7f1e7;
+      --bg-bottom: #e7d9c0;
+      --paper: rgba(255, 250, 243, 0.84);
+      --paper-strong: #fffaf3;
+      --ink: #223126;
+      --muted: #677263;
+      --line: rgba(34, 49, 38, 0.11);
+      --forest: #214834;
+      --moss: #607a56;
+      --clay: #ba6b45;
+      --gold: #d5b06f;
+      --danger: #a54a41;
+      --danger-soft: rgba(165, 74, 65, 0.08);
+      --success-soft: rgba(96, 122, 86, 0.08);
+      --shadow: 0 28px 70px rgba(87, 62, 34, 0.12);
+      --radius-xl: 30px;
+      --radius-lg: 24px;
+      --radius-md: 18px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Manrope', sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 14%, rgba(213, 176, 111, 0.4), transparent 24%),
+        radial-gradient(circle at 84% 10%, rgba(96, 122, 86, 0.22), transparent 20%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.18) 0 1px, transparent 1px 120px),
+        repeating-linear-gradient(0deg, rgba(34, 49, 38, 0.025) 0 1px, transparent 1px 120px);
+      pointer-events: none;
+      opacity: 0.35;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      right: -140px;
+      bottom: -120px;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(186, 107, 69, 0.22) 0%, transparent 70%);
+      filter: blur(10px);
+      pointer-events: none;
+    }
+
+    .page-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 24px 20px 56px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-orb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--clay), var(--gold));
+      box-shadow: 0 0 0 8px rgba(186, 107, 69, 0.12);
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 0.95rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .brand-meta {
+      margin-top: 3px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .topbar-pill {
+      padding: 11px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 250, 243, 0.68);
+      backdrop-filter: blur(16px);
+      color: var(--forest);
+      font-size: 0.84rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 920px);
+      justify-content: center;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .story-column,
+    .panel-column {
+      min-width: 0;
+    }
+
+    .story-column {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .surface {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+      animation: rise 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      padding: 42px;
+      min-height: 390px;
+    }
+
+    .hero-card::before {
+      content: '';
+      position: absolute;
+      right: -70px;
+      bottom: -90px;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(96, 122, 86, 0.16) 0%, transparent 68%);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(96, 122, 86, 0.1);
+      color: var(--forest);
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .hero-card h1 {
+      margin-top: 20px;
+      font-family: 'Fraunces', serif;
+      font-size: clamp(3rem, 7vw, 5.6rem);
+      line-height: 0.93;
+      letter-spacing: -0.05em;
+      max-width: 9ch;
+    }
+
+    .hero-copy {
+      margin-top: 22px;
+      max-width: 58ch;
+      font-size: 1.02rem;
+      line-height: 1.8;
+      color: var(--muted);
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 34px;
+    }
+
+    .stat-card {
+      padding: 18px;
+      border-radius: 22px;
+      border: 1px solid rgba(34, 49, 38, 0.08);
+      background: rgba(255, 255, 255, 0.56);
+    }
+
+    .stat-number {
+      display: block;
+      font-size: 1.95rem;
+      font-weight: 800;
+      color: var(--forest);
+    }
+
+    .stat-copy {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .info-card,
+    .checklist-card,
+    .form-card,
+    .result-card {
+      padding: 30px;
+    }
+
+    .info-card.accent {
+      background: linear-gradient(180deg, #244a37 0%, #2e5f47 100%);
+      border-color: rgba(36, 74, 55, 0.32);
+      color: #f8f3ea;
+    }
+
+    .mini-label {
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--moss);
+    }
+
+    .info-card.accent .mini-label {
+      color: rgba(248, 243, 234, 0.74);
+    }
+
+    .card-title {
+      margin-top: 14px;
+      font-family: 'Fraunces', serif;
+      font-size: 1.72rem;
+      line-height: 1.06;
+      letter-spacing: -0.04em;
+    }
+
+    .card-copy {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 0.96rem;
+      line-height: 1.75;
+    }
+
+    .info-card.accent .card-copy {
+      color: rgba(248, 243, 234, 0.82);
+    }
+
+    .steps {
+      display: grid;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .step {
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 1px solid rgba(34, 49, 38, 0.08);
+      background: rgba(255, 255, 255, 0.56);
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: var(--ink);
+    }
+
+    .info-card.accent .step {
+      border-color: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+    }
+
+    .step strong {
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      font-family: 'Fraunces', serif;
+      font-size: 2.18rem;
+      line-height: 0.98;
+      letter-spacing: -0.04em;
+    }
+
+    .section-copy {
+      margin-top: 10px;
+      max-width: 48ch;
+      color: var(--muted);
+      font-size: 0.96rem;
+      line-height: 1.75;
+    }
+
+    .signal-box {
+      padding: 11px 15px;
+      border-radius: 18px;
+      background: var(--forest);
+      color: #f7f1e7;
+      font-size: 0.82rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(34, 49, 38, 0.08);
+      background: rgba(255, 255, 255, 0.56);
+      color: var(--forest);
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .checklist {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .checklist li {
+      position: relative;
+      padding: 18px 18px 18px 50px;
+      border-radius: 20px;
+      border: 1px solid rgba(34, 49, 38, 0.08);
+      background: rgba(255, 255, 255, 0.58);
+      line-height: 1.65;
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    .checklist li::before {
+      content: '•';
+      position: absolute;
+      left: 20px;
+      top: 16px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--clay);
+      font-size: 1.6rem;
+      line-height: 1;
+    }
+
+    .checklist strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--ink);
+    }
+
+    .sticky-stack {
+      display: grid;
+      gap: 24px;
+    }
+
+    .segment-label {
+      margin: 28px 0 14px;
+      color: var(--moss);
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .segment-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .model-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .model-item {
+      position: relative;
+      display: block;
+      cursor: pointer;
+      transition: transform 0.18s ease;
+    }
+
+    .model-item:hover {
+      transform: translateY(-1px);
+    }
+
+    .model-item input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .model-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 20px;
+      border-radius: 20px;
+      border: 1px solid rgba(34, 49, 38, 0.09);
+      background: rgba(255, 255, 255, 0.68);
+      transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .model-item.is-selected .model-row {
+      border-color: rgba(33, 72, 52, 0.28);
+      background: linear-gradient(180deg, rgba(240, 247, 236, 0.96), rgba(255, 255, 255, 0.92));
+      box-shadow: 0 16px 28px rgba(33, 72, 52, 0.1);
+    }
+
+    .model-bullet {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid rgba(96, 122, 86, 0.5);
+      position: relative;
+      flex-shrink: 0;
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .model-bullet::after {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      background: var(--forest);
+      transform: scale(0);
+      transition: transform 0.18s ease;
+    }
+
+    .model-item.is-selected .model-bullet {
+      border-color: var(--forest);
+      transform: scale(1.04);
+    }
+
+    .model-item.is-selected .model-bullet::after {
+      transform: scale(1);
+    }
+
+    .model-main {
+      min-width: 0;
+    }
+
+    .model-name {
+      font-size: 0.98rem;
+      font-weight: 800;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+
+    .model-sub {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+
+    .model-tag {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(33, 72, 52, 0.08);
+      color: var(--forest);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+
+    .preset-btn {
+      cursor: pointer;
+      border: 1px solid rgba(34, 49, 38, 0.1);
+      background: rgba(255, 255, 255, 0.88);
+      color: var(--forest);
+      font: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 10px 14px;
+      border-radius: 999px;
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .preset-btn:hover {
+      transform: translateY(-2px);
+      border-color: rgba(96, 122, 86, 0.32);
+      background: var(--paper-strong);
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .field-card {
+      display: block;
+      padding: 18px;
+      border-radius: 22px;
+      border: 1px solid rgba(34, 49, 38, 0.08);
+      background: rgba(255, 255, 255, 0.72);
+      transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .field-card:focus-within {
+      border-color: rgba(186, 107, 69, 0.4);
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px rgba(186, 107, 69, 0.08);
+    }
+
+    .field-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .field-label {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .field-unit {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(96, 122, 86, 0.1);
+      color: var(--forest);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .field-card input {
+      width: 100%;
+      margin-top: 16px;
+      border: none;
+      outline: none;
+      background: transparent;
+      font: inherit;
+      font-size: 1.24rem;
+      font-weight: 800;
+      color: var(--forest);
+      padding: 0 0 12px;
+      border-bottom: 1px solid rgba(34, 49, 38, 0.12);
+      -moz-appearance: textfield;
+    }
+
+    .field-card input::-webkit-outer-spin-button,
+    .field-card input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .field-card input::placeholder {
+      color: rgba(96, 122, 86, 0.52);
+      font-weight: 600;
+    }
+
+    .submit-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+
+    .submit-note {
+      max-width: 34ch;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.65;
+    }
+
+    .submit-btn {
+      cursor: pointer;
+      border: none;
+      border-radius: 999px;
+      padding: 16px 26px;
+      background: linear-gradient(135deg, var(--forest), #2d5d45);
+      color: #fef9f1;
+      font: inherit;
+      font-size: 0.97rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 20px 36px rgba(33, 72, 52, 0.28);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 26px 40px rgba(33, 72, 52, 0.32);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.68;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .spinner {
+      display: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      border-top-color: #fff;
+      animation: spin 0.65s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .result-card {
+      min-height: 295px;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .result-card.is-idle {
+      background: var(--paper);
+    }
+
+    .result-card.is-success {
+      background: linear-gradient(180deg, rgba(242, 248, 239, 0.96), rgba(250, 252, 247, 0.96));
+      border-color: rgba(96, 122, 86, 0.18);
+    }
+
+    .result-card.is-error {
+      background: linear-gradient(180deg, rgba(249, 233, 228, 0.96), rgba(255, 247, 245, 0.96));
+      border-color: rgba(165, 74, 65, 0.18);
+    }
+
+    .result-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .result-tag {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(96, 122, 86, 0.1);
+      color: var(--forest);
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .result-card.is-error .result-tag {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .result-main {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .result-title {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(2rem, 5vw, 3.6rem);
+      line-height: 0.93;
+      letter-spacing: -0.04em;
+      max-width: 10ch;
+    }
+
+    .result-text {
+      margin-top: 14px;
+      max-width: 46ch;
+      color: var(--muted);
+      font-size: 0.96rem;
+      line-height: 1.75;
+    }
+
+    .result-icon {
+      width: 86px;
+      height: 86px;
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.64);
+      border: 1px solid rgba(34, 49, 38, 0.08);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-size: 2.8rem;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+    }
+
+    .result-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    .metric-pill {
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(34, 49, 38, 0.08);
+      background: rgba(255, 255, 255, 0.66);
+      color: var(--ink);
+      font-size: 0.88rem;
+      line-height: 1.3;
+    }
+
+    .confidence-wrap {
+      margin-top: 24px;
+    }
+
+    .confidence-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-bottom: 10px;
+    }
+
+    .confidence-track {
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(34, 49, 38, 0.08);
+      overflow: hidden;
+    }
+
+    .confidence-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--clay) 0%, var(--gold) 50%, var(--moss) 100%);
+      transition: width 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @media (max-width: 1080px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .page-shell {
+        padding: 16px 14px 40px;
+      }
+
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .hero-card,
+      .info-card,
+      .checklist-card,
+      .form-card,
+      .result-card {
+        padding: 24px;
+        border-radius: 24px;
+      }
+
+      .hero-stats,
+      .info-grid,
+      .checklist,
+      .field-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .section-head,
+      .result-main,
+      .submit-row {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .submit-btn {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .result-icon {
+        width: 78px;
+        height: 78px;
+      }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="brand-orb"></div>
+        <div>
+          <div class="brand-name">Bitácora Agrícola</div>
+        </div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="panel-column">
+        <div class="sticky-stack">
+          <section class="surface form-card">
+            <div class="section-head">
+              <div>
+                <p class="mini-label">Formulario</p>
+                <h1 class="section-title">Predicción de cultivo</h1>
+              </div>
+            </div>
+
+            <form id="prediccion-form" novalidate>
+              <p class="segment-label">Modelo de predicción</p>
+              <div class="model-list">
+                <label class="model-item is-selected" id="card-svm">
+                  <input type="radio" name="model" value="svm" checked />
+                  <div class="model-row">
+                    <span class="model-bullet" aria-hidden="true"></span>
+                    <div class="model-main">
+                      <span class="model-name">Support Vector Machine</span>
+                      <span class="model-sub">Selección útil para fronteras más finas entre cultivos.</span>
+                    </div>
+                    <span class="model-tag">SVM</span>
+                  </div>
+                </label>
+
+                <label class="model-item" id="card-rf">
+                  <input type="radio" name="model" value="random_forest" />
+                  <div class="model-row">
+                    <span class="model-bullet" aria-hidden="true"></span>
+                    <div class="model-main">
+                      <span class="model-name">Random Forest</span>
+                      <span class="model-sub">Selección útil para decisiones más robustas con varios árboles.</span>
+                    </div>
+                    <span class="model-tag">RF</span>
+                  </div>
+                </label>
+              </div>
+
+              <div class="field-grid" id="features-grid"></div>
+
+              <div class="submit-row">
+                <button type="submit" class="submit-btn" id="btn-prediccion">
+                  <span class="spinner" id="spinner"></span>
+                  <span id="btn-label">Analizar parcela</span>
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <section class="surface result-card is-idle" id="result-panel" aria-live="polite">
+            <div class="result-head">
+              <p class="mini-label">Resultado</p>
+              <span class="result-tag" id="res-tag">Esperando datos</span>
+            </div>
+
+            <div class="result-main">
+              <div>
+                <h2 class="result-title" id="res-class">Listo para analizar</h2>
+                <p class="result-text" id="res-description">Completa el formulario y presiona el botón.</p>
+              </div>
+              <div class="result-icon" id="res-icon">🧭</div>
+            </div>
+
+            <div class="result-metrics" id="res-chips"></div>
+
+            <div class="confidence-wrap" id="conf-wrap" hidden>
+              <div class="confidence-meta">
+                <span>Confianza del modelo</span>
+                <span id="conf-pct">—</span>
+              </div>
+              <div class="confidence-track">
+                <div class="confidence-fill" id="conf-fill"></div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const API_URL = 'https://bitacora-agricola-api.onrender.com';
+
+    const CROP_LABELS = {
+      0: 'Manzana',
+      1: 'Plátano',
+      2: 'Frijol negro',
+      3: 'Garbanzo',
+      4: 'Coco',
+      5: 'Café',
+      6: 'Algodón',
+      7: 'Uva',
+      8: 'Yute',
+      9: 'Frijol rojo',
+      10: 'Lenteja',
+      11: 'Maíz',
+      12: 'Mango',
+      13: 'Frijol polilla',
+      14: 'Frijol mungo',
+      15: 'Melón',
+      16: 'Naranja',
+      17: 'Papaya',
+      18: 'Guandul',
+      19: 'Granada',
+      20: 'Arroz',
+      21: 'Sandía',
+    };
+
+    const CROP_ICONS = {
+      0: '🍎',
+      1: '🍌',
+      2: '🫘',
+      3: '🟡',
+      4: '🥥',
+      5: '☕',
+      6: '🌿',
+      7: '🍇',
+      8: '🌾',
+      9: '🔴',
+      10: '🟤',
+      11: '🌽',
+      12: '🥭',
+      13: '🫛',
+      14: '🟢',
+      15: '🍈',
+      16: '🍊',
+      17: '🍈',
+      18: '🫛',
+      19: '❤️',
+      20: '🍚',
+      21: '🍉',
+    };
+
+    const FEATURES = [
+      {
+        id: 'N',
+        label: 'Nitrógeno',
+        unit: 'ppm',
+        placeholder: '105',
+      },
+      {
+        id: 'P',
+        label: 'Fósforo',
+        unit: 'ppm',
+        placeholder: '18',
+      },
+      {
+        id: 'K',
+        label: 'Potasio',
+        unit: 'ppm',
+        placeholder: '35',
+      },
+      {
+        id: 'temperature',
+        label: 'Temperatura',
+        unit: '°C',
+        placeholder: '23.8',
+      },
+      {
+        id: 'humidity',
+        label: 'Humedad',
+        unit: '%',
+        placeholder: '68.0',
+      },
+      {
+        id: 'ph',
+        label: 'pH del suelo',
+        unit: 'pH',
+        placeholder: '6.5',
+      },
+      {
+        id: 'rainfall',
+        label: 'Lluvia',
+        unit: 'mm',
+        placeholder: '171.9',
+      },
+    ];
+
+    const form = document.getElementById('prediccion-form');
+    const featuresGrid = document.getElementById('features-grid');
+    const prediccionBtn = document.getElementById('btn-prediccion');
+    const spinner = document.getElementById('spinner');
+    const btnLabel = document.getElementById('btn-label');
+    const resultPanel = document.getElementById('result-panel');
+    const resTag = document.getElementById('res-tag');
+    const resClass = document.getElementById('res-class');
+    const resDescription = document.getElementById('res-description');
+    const resIcon = document.getElementById('res-icon');
+    const resChips = document.getElementById('res-chips');
+    const confWrap = document.getElementById('conf-wrap');
+    const confFill = document.getElementById('conf-fill');
+    const confPct = document.getElementById('conf-pct');
+
+    function renderFields() {
+      featuresGrid.innerHTML = FEATURES.map((feature) => `
+        <label class="field-card" for="${feature.id}">
+          <div class="field-top">
+            <div class="field-label">${feature.label}</div>
+            <span class="field-unit">${feature.unit}</span>
+          </div>
+          <input
+            type="number"
+            id="${feature.id}"
+            name="${feature.id}"
+            step="any"
+            inputmode="decimal"
+            placeholder="${feature.placeholder}"
+            required
+          />
+        </label>
+      `).join('');
+    }
+
+    function renderPresets() {
+      presetStrip.innerHTML = PRESETS.map((preset, index) => `
+        <button type="button" class="preset-btn" data-preset="${index}">${preset.name}</button>
+      `).join('');
+
+      presetStrip.querySelectorAll('.preset-btn').forEach((button) => {
+        button.addEventListener('click', () => {
+          const preset = PRESETS[Number(button.dataset.preset)];
+          FEATURES.forEach((feature) => {
+            document.getElementById(feature.id).value = preset.values[feature.id];
+          });
+
+          showIdle({
+            tag: 'Escenario cargado',
+            title: preset.name,
+            description: 'Escenario listo para analizar.',
+            icon: '🌾',
+          });
+        });
+      });
+    }
+
+    function syncModelCards() {
+      document.querySelectorAll('.model-item').forEach((card) => {
+        const radio = card.querySelector('input[type="radio"]');
+        card.classList.toggle('is-selected', radio.checked);
+      });
+    }
+
+
+    function setResultState(state) {
+      resultPanel.classList.remove('is-idle', 'is-success', 'is-error');
+      resultPanel.classList.add(`is-${state}`);
+    }
+
+    function showIdle(config = {}) {
+      setResultState('idle');
+      resTag.textContent = config.tag || 'Esperando datos';
+      resClass.textContent = config.title || 'Listo para analizar';
+      resDescription.textContent = config.description || 'Completa el formulario y presiona el botón.';
+      resIcon.textContent = config.icon || '🧭';
+      confWrap.hidden = true;
+      confFill.style.width = '0%';
+      confPct.textContent = '—';
+    }
+
+    function setLoading(isLoading) {
+      prediccionBtn.disabled = isLoading;
+      spinner.style.display = isLoading ? 'block' : 'none';
+      btnLabel.textContent = isLoading ? 'Analizando parcela...' : 'Analizar parcela';
+    }
+
+    function getModelLabel(model) {
+      return model === 'random_forest' ? 'Random Forest' : 'SVM · Kernel RBF';
+    }
+
+    function getConfidenceTag(confidence) {
+      if (confidence >= 85) return 'Alta confianza';
+      if (confidence >= 70) return 'Confianza media';
+      return 'Confianza moderada';
+    }
+
+    function showSuccess(data) {
+      const label = CROP_LABELS[data.clase_predicha] ?? `Clase ${data.clase_predicha}`;
+      const icon = CROP_ICONS[data.clase_predicha] ?? '🌿';
+      const modelLabel = getModelLabel(data.modelo);
+      const hasProbabilities = Array.isArray(data.probabilidades) && data.probabilidades.length > 0;
+      const confidence = hasProbabilities ? Math.max(...data.probabilidades) * 100 : null;
+
+      setResultState('success');
+      resTag.textContent = confidence == null ? 'Predicción lista' : getConfidenceTag(confidence);
+      resClass.textContent = label;
+      resDescription.textContent = confidence == null
+        ? `${modelLabel} recomienda ${label.toLowerCase()}.`
+        : `${modelLabel} recomienda ${label.toLowerCase()} con ${confidence.toFixed(1)}% de confianza.`;
+      resIcon.textContent = icon;
+
+      if (confidence != null) {
+        confWrap.hidden = false;
+        confFill.style.width = '0%';
+        confPct.textContent = `${confidence.toFixed(1)}%`;
+        requestAnimationFrame(() => {
+          confFill.style.width = `${confidence.toFixed(1)}%`;
+        });
+      } else {
+        confWrap.hidden = true;
+        confFill.style.width = '0%';
+        confPct.textContent = '—';
+      }
+    }
+
+    function showError(message) {
+      setResultState('error');
+      resTag.textContent = 'Revisar';
+      resClass.textContent = 'No se pudo generar la recomendación';
+      resDescription.textContent = message;
+      resIcon.textContent = '⚠️';
+      renderMetricPills(['Verifica conexión con FastAPI', 'Completa todos los campos con números válidos']);
+      confWrap.hidden = true;
+      confFill.style.width = '0%';
+      confPct.textContent = '—';
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      const values = FEATURES.map((feature) => {
+        const rawValue = document.getElementById(feature.id).value.trim();
+        if (rawValue === '') return null;
+
+        const parsed = Number.parseFloat(rawValue);
+        return Number.isFinite(parsed) ? parsed : null;
+      });
+
+      if (values.some((value) => value === null)) {
+        showError('Completa los siete campos antes de ejecutar la predicción.');
+        return;
+      }
+
+      const model = document.querySelector('input[name="model"]:checked').value;
+
+      setLoading(true);
+
+      try {
+        const response = await fetch(`${API_URL}/prediccion`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ modelo: model, valores: values }),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.detail || 'Error en el servidor');
+        }
+
+        showSuccess(data);
+      } catch (error) {
+        showError(error.message || 'No fue posible comunicarse con el backend.');
+      } finally {
+        setLoading(false);
+      }
+    });
+
+    document.querySelectorAll('input[name="model"]').forEach((radio) => {
+      radio.addEventListener('change', syncModelCards);
+    });
+
+    renderFields();
+    renderPresets();
+    syncModelCards();
+    showIdle();
+  </script>
+</body>
+
+</html>
